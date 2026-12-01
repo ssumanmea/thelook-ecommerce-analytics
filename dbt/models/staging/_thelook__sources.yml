@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: thelook
+    description: >
+      Google's theLook eCommerce public dataset: a SYNTHETIC online clothing store
+      (generated data, not real customers). Read-only, hosted in the US multi-region.
+    database: bigquery-public-data
+    schema: thelook_ecommerce
+    tables:
+      - name: orders
+        description: One row per order.
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+      - name: order_items
+        description: One row per item within an order.
+        columns:
+          - name: id
+            tests: [unique, not_null]
+      - name: users
+        description: One row per registered customer.
+        columns:
+          - name: id
+            tests: [unique, not_null]
+      - name: products
+        description: Product catalogue with cost and retail price.
+        columns:
+          - name: id
+            tests: [unique, not_null]
+      - name: events
+        description: Website clickstream events (page views, cart, purchase).
+        columns:
+          - name: id
+            tests: [unique, not_null]

@@ -1,0 +1,58 @@
+name: dbt nightly build
+
+on:
+  schedule:
+    - cron: "0 7 * * *"     # 07:00 UTC daily (about 2-3 AM Toronto time)
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+  pull_request:
+    paths: ["dbt/**", ".github/workflows/dbt_nightly.yml"]
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      DBT_BQ_DATASET: dbt_prod
+      HAS_KEY: ${{ secrets.GCP_SA_KEY != '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if GCP credentials are not set up yet
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "::notice::GCP_SA_KEY secret not set. See docs/setup_gcp.md. Skipping dbt run."
+
+      - uses: actions/setup-python@v5
+        if: env.HAS_KEY == 'true'
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dbt
+        if: env.HAS_KEY == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Write credentials to a temp file (outside the repo)
+        if: env.HAS_KEY == 'true'
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gcp-key.json" >> "$GITHUB_ENV"
+          mkdir -p ~/.dbt && cp dbt/profiles.example.yml ~/.dbt/profiles.yml
+
+      - name: dbt build (run models + tests)
+        if: env.HAS_KEY == 'true'
+        working-directory: dbt
+        run: dbt build --target ci
+
+      - name: Upload dbt artifacts
+        if: always() && env.HAS_KEY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-target
+          path: |
+            dbt/target/run_results.json
+            dbt/target/manifest.json
+          retention-days: 7

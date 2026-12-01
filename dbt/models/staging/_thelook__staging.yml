@@ -1,0 +1,89 @@
+version: 2
+
+# Tests run on every `dbt build`. A failing "error" test stops the nightly run;
+# "warn" tests are logged but don't block (used where the full set of values
+# should be confirmed against the data first).
+
+models:
+  - name: stg_thelook__orders
+    description: One row per order.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__users')
+                field: user_id
+      - name: order_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['processing', 'shipped', 'complete', 'cancelled', 'returned']
+      - name: ordered_at
+        tests: [not_null]
+
+  - name: stg_thelook__order_items
+    description: One row per item in an order.
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__orders')
+                field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__products')
+                field: product_id
+      - name: sale_price
+        tests: [not_null]
+
+  - name: stg_thelook__users
+    description: One row per customer (PII columns removed).
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: signed_up_at
+        tests: [not_null]
+      - name: acquisition_channel
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['search', 'organic', 'facebook', 'email', 'display']
+              config:
+                severity: warn
+
+  - name: stg_thelook__products
+    description: One row per product.
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: unit_cost
+        tests: [not_null]
+      - name: retail_price
+        tests: [not_null]
+
+  - name: stg_thelook__events
+    description: One row per website event.
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: session_id
+        tests: [not_null]
+      - name: event_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['home', 'department', 'product', 'cart', 'purchase', 'cancel']
+              config:
+                severity: warn

@@ -1,0 +1,26 @@
+# Credentials: never commit these
+*.json.key
+*service-account*.json
+*sa-key*.json
+gcp-key.json
+.env
+profiles.yml
+!dbt/profiles.example.yml
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,34 @@
+# Copy this file to ~/.dbt/profiles.yml (NOT into this repo).
+# No secrets live in this file: it reads everything from environment variables.
+#
+#   export GCP_PROJECT_ID=your-gcp-project-id
+#   export DBT_BQ_DATASET=dbt_dev            # your personal dev dataset prefix
+#   # Only for the "ci" target (GitHub Actions / service account):
+#   export GOOGLE_APPLICATION_CREDENTIALS=/path/outside/the/repo/key.json
+
+thelook_analytics:
+  target: dev
+  outputs:
+    # Local development: uses your own Google login via
+    #   gcloud auth application-default login
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('DBT_BQ_DATASET', 'dbt_dev') }}"
+      location: US          # must be US: theLook lives in the US multi-region
+      threads: 4
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 10000000000   # 10 GB guardrail per query
+
+    # Nightly GitHub Actions run: uses a service-account key file
+    ci:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('DBT_BQ_DATASET', 'dbt_prod') }}"
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      location: US
+      threads: 4
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 10000000000

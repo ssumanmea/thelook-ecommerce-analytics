@@ -1,0 +1,32 @@
+name: thelook_analytics
+version: "0.1.0"
+config-version: 2
+
+profile: thelook_analytics
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  thelook_analytics:
+    # Staging = light renaming and casting over the raw public tables.
+    # Views cost nothing to store and always reflect the source.
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    # Marts are what the dashboard, model and AI step read from.
+    # Tables (not incremental): the BigQuery sandbox does not allow DML/MERGE.
+    marts:
+      +materialized: table
+      +schema: marts
+
+tests:
+  thelook_analytics:
+    +severity: error

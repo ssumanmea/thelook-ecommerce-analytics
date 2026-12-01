@@ -1,0 +1,3 @@
+# dbt v1 with the BigQuery adapter (pinned below v2 so the project stays stable)
+dbt-core>=1.10,<2
+dbt-bigquery>=1.10,<2

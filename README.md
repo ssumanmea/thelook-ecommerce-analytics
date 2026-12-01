@@ -11,7 +11,7 @@ An end-to-end analytics project on a realistic online clothing store: a tested, 
 > data that looks like a real store, not real customers. Findings show method, not facts
 > about a real business. The A/B-test module uses a separate, real public dataset (cited there).
 
-**Status:** Week 1 in progress. Results and metrics will be added here only once they've been
+**Status:** Weeks 1–2 code written; first BigQuery run pending. Results and metrics will be added here only once they've been
 produced by code in this repo.
 
 ## Architecture
@@ -47,7 +47,8 @@ flowchart LR
   - [x] Source and model tests (unique, not null, relationships, accepted values, custom checks)
   - [x] Nightly GitHub Actions workflow (activates once GCP secrets are added)
   - [ ] Create GCP project and run `dbt build` successfully ([setup guide](docs/setup_gcp.md))
-  - [ ] Intermediate models and marts: `fct_orders`, `fct_order_items`, `dim_customers`, `dim_products`, `fct_sessions`
+  - [x] Intermediate models and marts: `fct_orders`, `fct_order_items`, `fct_sessions`, `dim_customers`, `dim_products`
+  - [x] Metric definitions in one place ([docs/metrics.md](docs/metrics.md))
   - [ ] dbt docs site with lineage graph
 - [ ] **Week 3: Dashboard and analysis**
   - [ ] Revenue, funnel conversion, monthly cohort retention, product margin
@@ -76,8 +77,15 @@ flowchart LR
 ├── dashboard/  ml/  app/  experiments/  genai/
 └── docs/
     ├── setup_gcp.md        how to set up BigQuery + credentials
+    ├── metrics.md          one definition per metric
+    ├── lessons/            week-by-week lessons and exercises
     └── ba/                 requirements, process map, memo
 ```
+
+## Lessons
+
+Each week has a beginner-friendly lesson with commands to run and exercises:
+[docs/lessons/](docs/lessons/).
 
 ## Getting started
 

@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_order_items__enriched
+    description: Order items joined to product cost and category, with revenue and margin.
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: unit_cost
+        description: Null would mean an order item points at a product that doesn't exist.
+        tests: [not_null]
+
+  - name: int_sessions__aggregated
+    description: One row per website session with funnel-step flags.
+    columns:
+      - name: session_id
+        tests: [unique, not_null]

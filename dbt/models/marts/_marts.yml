@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order. Revenue rules are in docs/metrics.md.
+      customer_order_number counts every order the customer placed, cancelled ones included.
+    columns:
+      - name: order_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: user_id
+      - name: net_revenue
+        description: Sum of sale_price for items not cancelled or returned.
+        tests: [not_null]
+      - name: customer_order_number
+        tests: [not_null]
+
+  - name: fct_order_items
+    description: One row per order item, with product attributes and margin.
+    columns:
+      - name: order_item_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: product_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+
+  - name: fct_sessions
+    description: One row per website session with funnel flags.
+    columns:
+      - name: session_id
+        description: Primary key.
+        tests: [unique, not_null]
+
+  - name: dim_customers
+    description: One row per customer, including customers who never ordered.
+    columns:
+      - name: user_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: lifetime_orders
+        tests: [not_null]
+
+  - name: dim_products
+    description: One row per product.
+    columns:
+      - name: product_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: price_band
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['1. under $25', '2. $25-50', '3. $50-100', '4. $100+']

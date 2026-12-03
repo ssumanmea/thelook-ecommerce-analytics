@@ -1,6 +1,7 @@
-# Business analysis docs (week 6)
+# Business analysis
 
-Planned contents:
-- `requirements.md`: stakeholders, business questions, metric definitions, acceptance criteria for the dashboard.
-- `process_map.md`: current vs. future reporting flow (manual export → automated dbt + dashboard), as a Mermaid diagram.
-- `vp_memo.md`: one-page recommendations memo for a "VP of e-commerce", based only on results produced in this repo.
+| Document | What it is |
+|---|---|
+| [requirements.md](requirements.md) | Problem, stakeholders, business questions, functional and non-functional requirements with acceptance criteria |
+| [process_map.md](process_map.md) | Current-state vs. future-state reporting process (Mermaid diagrams) |
+| [vp_memo.md](vp_memo.md) | One-page recommendations memo for a VP of E-commerce |

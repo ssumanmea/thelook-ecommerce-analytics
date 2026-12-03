@@ -1,117 +1,122 @@
-# theLook E-commerce Analytics Platform
+# E-commerce Analytics Platform: dbt + BigQuery, Retention Analysis, Repeat-Purchase Model and A/B Testing
 
-An end-to-end analytics project on an online clothing store: a tested, scheduled
-**dbt + BigQuery** pipeline, an analysis of growth, retention and margin, a **90-day
-repeat-purchase model** served in a **Streamlit** app, an **A/B test** readout on a real
-retailer experiment, an evaluated **AI text-to-SQL** harness, and **business-analysis docs**
-that turn it into decisions.
+An end-to-end analytics project for an online clothing retailer, from raw warehouse tables
+to an executive recommendation:
 
-> **Data note.** The main dataset is Google's
-> [theLook eCommerce](https://console.cloud.google.com/marketplace/product/bigquery-public-data/thelook-ecommerce)
-> public dataset. It is **synthetic** (generated, not real customers), so results show method,
-> not facts about a real business. The A/B test uses a separate, **real** experiment
-> (Hillstrom MineThatData, 64,000 customers). All numbers below come from code in this repo,
-> run on 3 Dec 2026.
+**BigQuery + dbt pipeline** (12 models, 65 data tests, nightly orchestration) →
+**analysis** of growth, retention and margin → **90-day repeat-purchase model** →
+**A/B test** readout on a real retail experiment → **Streamlit app** → **requirements,
+process maps and a one-page VP memo**.
 
-## Results at a glance
+**Tools:** SQL (BigQuery) · dbt · Python (pandas, scikit-learn, SciPy, statsmodels, matplotlib) ·
+Streamlit · Altair · GitHub Actions · Git
+
+> **Data.** Google's [theLook eCommerce](https://console.cloud.google.com/marketplace/product/bigquery-public-data/thelook-ecommerce)
+> public BigQuery dataset: 100,000 customers, 125,626 orders, 681,850 web sessions (2019–2026).
+> It is **synthetic**, so findings illustrate method rather than describe a real business; patterns
+> that are artifacts of the data generator are flagged in the write-up. The A/B test uses a
+> separate **real** experiment: Kevin Hillstrom's MineThatData email test (64,000 customers).
+
+---
+
+## Key results
 
 | Area | Result |
 |---|---|
-| Pipeline | 12 dbt models + **65 data tests, all passing** (77/77 nodes), incl. a revenue reconciliation test. Nightly GitHub Actions run. |
-| Growth | **$3.14M** net revenue in the last 12 months, **+85%** year over year; margin flat at **51.9%**. |
-| Retention | **34%** of buyers ever reorder; median **235 days** between orders. |
-| Leakage | **25%** of gross sales lost to cancellations (~15% of orders) and returns (~12%). |
-| Model | 90-day repeat purchase, out-of-time test: **AUC 0.738**, top 10% buy at **3.5x** the average; top 20% contains **51%** of next-quarter buyers. |
-| A/B test | Men's email lifted conversion **0.57% → 1.25%** (p < 0.0001) and spend by **$0.77 per customer**. Recommended rollout. |
+| **Data pipeline** | 12 dbt models in a star schema with **65 automated data tests, all passing**, including a revenue reconciliation test across grains. Scheduled nightly with GitHub Actions. |
+| **Growth** | **$3.14M** net revenue in the last 12 months, **+85%** year over year, driven by order volume (+87%) while revenue per order slipped ($76.63 → $75.48). Gross margin flat at **51.9%**. |
+| **Retention** | Only **34%** of buyers ever reorder; median **235 days** between orders. |
+| **Revenue leakage** | **25%** of gross sales never becomes revenue: ~15% of orders cancelled, ~12% of the rest returned. |
+| **Predictive model** | 90-day repeat purchase, validated on a later time period: **AUC 0.738**. Top 10% of scores buy at **3.5x** the average rate; the top 20% contains **51%** of next-quarter buyers. |
+| **Experiment** | Men's-merchandise email lifted conversion **0.57% → 1.25%** (p < 0.0001) and spend by **$0.77 per customer**; recommended rollout with a follow-up test. |
 
-Full write-up: **[reports/analysis.md](reports/analysis.md)** · Executive memo:
-**[docs/ba/vp_memo.md](docs/ba/vp_memo.md)** · Experiment: **[experiments/README.md](experiments/README.md)**
+📄 **[Findings report](reports/analysis.md)** · 📝 **[VP memo](docs/ba/vp_memo.md)** ·
+🧪 **[A/B test write-up](experiments/README.md)** · 📋 **[Requirements](docs/ba/requirements.md)**
 
 ![Monthly revenue and margin](reports/figures/monthly_revenue_margin.png)
+
+---
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[(theLook public data<br/>BigQuery)] --> B[dbt staging<br/>5 views + tests]
+    A[(theLook raw tables<br/>BigQuery)] --> B[dbt staging<br/>5 views]
     B --> C[dbt intermediate<br/>2 views]
-    C --> D[dbt marts<br/>3 facts + 2 dims]
-    D --> E[Analysis SQL<br/>+ charts]
-    D --> F[Point-in-time features]
-    F --> G[scikit-learn model]
+    C --> D[dbt marts<br/>3 facts + 2 dimensions]
+    D --> E[Analysis SQL<br/>11 queries]
+    D --> F[Point-in-time<br/>feature snapshots]
+    F --> G[scikit-learn<br/>model]
     E --> H[Streamlit app]
     G --> H
-    D --> I[Text-to-SQL eval<br/>30 questions]
-    J[(Real A/B test data)] --> K[Experiment analysis] --> H
-    L[GitHub Actions<br/>nightly] -. dbt build .-> B
+    J[(Hillstrom email<br/>experiment)] --> K[A/B test analysis] --> H
+    L[GitHub Actions<br/>nightly] -. dbt build + tests .-> B
 ```
 
-## What each part shows
+## Business questions answered
 
-| Module | Folder | Skills |
+| Question | Answer in |
+|---|---|
+| How are revenue, orders and margin trending? | [Findings §1](reports/analysis.md#1-revenue-is-growing-fast-margin-is-flat) |
+| How many first-time buyers come back, and when? | [Findings §2](reports/analysis.md#2-most-customers-buy-once) |
+| Which categories drive revenue and margin? | [Findings §3](reports/analysis.md#3-categories-a-few-drive-revenue-margin-varies-by-20-points) |
+| Do acquisition channels or traffic sources differ? | [Findings §4](reports/analysis.md#4-channels-and-funnel-no-meaningful-differences) |
+| Which customers will buy in the next 90 days? | [Findings §5](reports/analysis.md#5-who-will-buy-in-the-next-90-days-model), [ml/](ml/) |
+| Does a promotional email increase purchases? | [experiments/](experiments/README.md) |
+
+## Project structure
+
+| Folder | What's in it | Skills shown |
 |---|---|---|
-| Data pipeline | [`dbt/`](dbt/) | BigQuery, dbt modelling (star schema), data tests, GitHub Actions orchestration |
-| Analysis | [`analysis/`](analysis/), [`reports/`](reports/) | Cohort retention, funnels, margin analysis, chart design |
-| Dashboard + app | [`app/`](app/) | Streamlit: KPI dashboard, customer scoring, experiment view |
-| Repeat-purchase model | [`ml/`](ml/) | Leakage-free features, out-of-time validation, baseline vs. boosted model, calibration |
-| A/B test | [`experiments/`](experiments/) | Power/MDE, SRM and balance checks, z-tests, bootstrap, Bonferroni/Holm, decision |
-| Text-to-SQL | [`genai/`](genai/) | LLM SQL generation with a 30-question execution-accuracy benchmark |
-| Business analysis | [`docs/ba/`](docs/ba/) | Requirements, before/after process maps, executive memo |
+| [`dbt/`](dbt/) | Staging, intermediate and mart models; schema and custom tests | Data modelling (star schema, grain), SQL, data quality testing |
+| [`.github/workflows/`](.github/workflows/) | Nightly `dbt build` | Orchestration, CI |
+| [`analysis/`](analysis/) | One SQL file per business question, runner, chart script | Cohort retention, funnels, window functions, data visualization |
+| [`ml/`](ml/) | Feature SQL, snapshot builder, training script, saved model | Feature engineering, leakage prevention, out-of-time validation, model evaluation |
+| [`experiments/`](experiments/) | A/B test analysis and write-up | Power analysis, SRM checks, hypothesis testing, bootstrap, multiple-testing correction |
+| [`app/`](app/) | Streamlit app: dashboard, customer scoring, experiment view | Dashboarding, interactive data apps |
+| [`docs/ba/`](docs/ba/) | Requirements, process maps, executive memo | Business analysis, stakeholder communication |
+| [`docs/`](docs/) | Metric definitions, setup guide | Metric governance, documentation |
+| [`results/`](results/) | Every CSV/JSON number the reports quote | Reproducibility |
+| [`reports/`](reports/) | Findings write-up and figures | Data storytelling |
 
-## Lessons
+## Highlights of the approach
 
-Six beginner-friendly lessons walk through every part, with commands and exercises:
-[docs/lessons/](docs/lessons/).
+- **One definition per metric.** Net revenue, margin, valid order and repeat customer are defined
+  once in [`docs/metrics.md`](docs/metrics.md) and computed in exactly one dbt model.
+- **Tests catch bad data before it reaches a report.** Uniqueness, not-null, referential
+  integrity, accepted values, and custom checks (revenue reconciles between order and item level;
+  no customer dropped by a join).
+- **Honest model evaluation.** Features use only data before a snapshot date; the model is
+  trained on an earlier snapshot and tested on a later one, against a logistic regression baseline.
+- **Disciplined experimentation.** Plan written before results; sample-ratio and balance checks;
+  minimum detectable effect; Bonferroni for the primary comparisons and Holm for 30 segment cuts.
+- **Data quality findings reported, not hidden:** future-dated records, a zero-discount price field,
+  and a 4-order cap per customer in the generator.
 
-## Run it yourself
+## Reproduce
 
-**Everything that touches BigQuery** runs in one command from Google Cloud Shell (free,
-already logged in):
+BigQuery steps (dbt build, analysis queries, model features) run in one command from Google
+Cloud Shell:
 
 ```bash
 git clone https://github.com/ssumanmea/thelook-ecommerce-analytics
 cd thelook-ecommerce-analytics
-bash scripts/cloudshell_run.sh YOUR_GCP_PROJECT_ID   # dbt build, analysis, ML features, gold answers
+bash scripts/cloudshell_run.sh YOUR_GCP_PROJECT_ID
 ```
 
-**Everything else** runs from files in the repo:
+Everything else runs from files in the repo:
 
 ```bash
 pip install -r requirements-analysis.txt
-python ml/train.py                 # model + metrics + charts
-python analysis/make_charts.py     # analysis charts
-python experiments/ab_analysis.py  # A/B test
-pip install -r app/requirements.txt
-streamlit run app/streamlit_app.py
+python ml/train.py
+python analysis/make_charts.py
+python experiments/ab_analysis.py
+pip install -r app/requirements.txt && streamlit run app/streamlit_app.py
 ```
 
-Local dbt setup and the nightly GitHub Actions secret: [docs/setup_gcp.md](docs/setup_gcp.md).
+Local dbt setup and the scheduled workflow: [`docs/setup_gcp.md`](docs/setup_gcp.md).
+No credentials are stored in this repository.
 
-## Roadmap status
+## License
 
-- [x] Weeks 1–2: dbt staging, intermediate and mart models; 65 tests; nightly workflow; metric definitions
-- [x] Week 3: 11 analysis queries, 6 charts, Streamlit dashboard
-- [x] Week 4: 90-day repeat-purchase model, Streamlit scoring app
-- [x] Week 5: A/B test on a real experiment; text-to-SQL harness and gold answers
-- [ ] Week 5: run the text-to-SQL scoring (needs an Anthropic API key, see [genai/README.md](genai/README.md))
-- [x] Week 6: requirements, process map, VP memo
-- [ ] Deploy the app on Streamlit Community Cloud (steps in [lesson 4](docs/lessons/04_week4_model.md))
-- [ ] Add `GCP_SA_KEY` secret so the nightly run goes live (steps in [setup_gcp.md](docs/setup_gcp.md))
-
-## Repo layout
-
-```
-dbt/                 dbt project (staging → intermediate → marts, tests)
-analysis/            one-question SQL files, runner, chart script
-ml/                  feature SQL, snapshot builder, training script, saved model
-app/                 Streamlit app (dashboard, scoring, A/B test)
-experiments/         A/B test analysis and write-up
-genai/               text-to-SQL questions, schema, evaluator
-results/             every CSV/JSON output the reports quote
-reports/             findings write-up and figures
-data/                ML snapshots and the A/B test dataset
-docs/                setup, metric definitions, BA docs, lessons
-scripts/             Cloud Shell one-shot runner
-```
-
-No credentials are stored in this repo. License: MIT.
+MIT

@@ -19,6 +19,6 @@ If a rule changes, change it here and in the dbt model named next to it, in the 
 
 - Returned orders count toward `lifetime_orders` but contribute $0 net revenue.
   A customer who ordered twice and returned both is a "repeat customer" with no revenue.
-  Revisit in week 4 when defining the prediction target.
+  The repeat-purchase model uses the same definition for its target.
 - `customer_order_number` in `fct_orders` counts cancelled orders too.
 - theLook is synthetic, so none of these numbers describe a real business.

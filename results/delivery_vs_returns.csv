@@ -1,0 +1,5 @@
+delivery_speed,delivered_orders,return_rate
+1. <2 days,5988,0.2816
+2. 2-4 days,16133,0.2859
+3. 4-6 days,16017,0.2858
+4. 6+ days,5925,0.277

@@ -1,0 +1,388 @@
+{
+  "q01": {
+    "question": "How many customers are there in total?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        100000
+      ]
+    ]
+  },
+  "q02": {
+    "question": "How many products are in the catalogue?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        29120
+      ]
+    ]
+  },
+  "q03": {
+    "question": "What is total net revenue across all orders?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        "8116680.080000000"
+      ]
+    ]
+  },
+  "q04": {
+    "question": "How many orders were cancelled?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        18641
+      ]
+    ]
+  },
+  "q05": {
+    "question": "How many distinct product categories are there?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        26
+      ]
+    ]
+  },
+  "q06": {
+    "question": "What was net revenue in calendar year 2024?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        "1198899.690000000"
+      ]
+    ]
+  },
+  "q07": {
+    "question": "Which product category had the highest net revenue overall?",
+    "columns": [
+      "category"
+    ],
+    "rows": [
+      [
+        "Outerwear & Coats"
+      ]
+    ]
+  },
+  "q08": {
+    "question": "How many customers came from each acquisition channel? Return channel and count.",
+    "columns": [
+      "acquisition_channel",
+      "f0_"
+    ],
+    "rows": [
+      [
+        "search",
+        70076
+      ],
+      [
+        "organic",
+        14796
+      ],
+      [
+        "email",
+        5109
+      ],
+      [
+        "facebook",
+        6085
+      ],
+      [
+        "display",
+        3934
+      ]
+    ]
+  },
+  "q09": {
+    "question": "Which country has the most customers?",
+    "columns": [
+      "country"
+    ],
+    "rows": [
+      [
+        "China"
+      ]
+    ]
+  },
+  "q10": {
+    "question": "What is the average age of customers?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        40.97
+      ]
+    ]
+  },
+  "q11": {
+    "question": "How many orders are there in each order status? Return status and count.",
+    "columns": [
+      "order_status",
+      "f0_"
+    ],
+    "rows": [
+      [
+        "cancelled",
+        18641
+      ],
+      [
+        "returned",
+        12517
+      ],
+      [
+        "complete",
+        31546
+      ],
+      [
+        "shipped",
+        37768
+      ],
+      [
+        "processing",
+        25154
+      ]
+    ]
+  },
+  "q12": {
+    "question": "Which brand has the most products in the catalogue?",
+    "columns": [
+      "brand"
+    ],
+    "rows": [
+      [
+        "Allegra K"
+      ]
+    ]
+  },
+  "q13": {
+    "question": "How many products are in each price band? Return price band and count.",
+    "columns": [
+      "price_band",
+      "f0_"
+    ],
+    "rows": [
+      [
+        "1. under $25",
+        7839
+      ],
+      [
+        "2. $25-50",
+        10074
+      ],
+      [
+        "3. $50-100",
+        7148
+      ],
+      [
+        "4. $100+",
+        4059
+      ]
+    ]
+  },
+  "q14": {
+    "question": "What is the overall gross margin percentage (gross margin divided by net revenue), as a fraction rounded to 4 decimals?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        "0.518800000"
+      ]
+    ]
+  },
+  "q15": {
+    "question": "What share of customers who placed at least one order are repeat customers? Round to 4 decimals.",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        0.3377
+      ]
+    ]
+  },
+  "q16": {
+    "question": "What fraction of non-cancelled order items were returned? Round to 4 decimals.",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        0.1169
+      ]
+    ]
+  },
+  "q17": {
+    "question": "What share of all website sessions reached the purchase step? Round to 4 decimals.",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        0.2667
+      ]
+    ]
+  },
+  "q18": {
+    "question": "What is the average net revenue per valid order? Round to 2 decimals.",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        "75.870000000"
+      ]
+    ]
+  },
+  "q19": {
+    "question": "Which product category has the highest return rate (returned items divided by non-cancelled items)?",
+    "columns": [
+      "category"
+    ],
+    "rows": [
+      [
+        "Jumpsuits & Rompers"
+      ]
+    ]
+  },
+  "q20": {
+    "question": "Which traffic source has the highest session-to-purchase conversion rate?",
+    "columns": [
+      "traffic_source"
+    ],
+    "rows": [
+      [
+        "organic"
+      ]
+    ]
+  },
+  "q21": {
+    "question": "Which month (first day of month) had the highest net revenue?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        "2026-11-01T00:00:00.000"
+      ]
+    ]
+  },
+  "q22": {
+    "question": "How many new customers signed up in 2023?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        12356
+      ]
+    ]
+  },
+  "q23": {
+    "question": "How many first orders (a customer's first-ever order) were placed in 2024?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        12576
+      ]
+    ]
+  },
+  "q24": {
+    "question": "What is the median number of days between a customer's consecutive orders, using the days_since_previous_order column?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        222
+      ]
+    ]
+  },
+  "q25": {
+    "question": "What is the average number of days from order to delivery, for delivered orders? Round to 2 decimals.",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        3.97
+      ]
+    ]
+  },
+  "q26": {
+    "question": "What is the total net revenue from customers aged under 25 (age band '1. under 25')?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        "1775832.960000000"
+      ]
+    ]
+  },
+  "q27": {
+    "question": "Which acquisition channel has the highest average lifetime net revenue per customer who ordered?",
+    "columns": [
+      "acquisition_channel"
+    ],
+    "rows": [
+      [
+        "facebook"
+      ]
+    ]
+  },
+  "q28": {
+    "question": "List the top 3 brands by gross margin, highest first.",
+    "columns": [
+      "brand"
+    ],
+    "rows": [
+      [
+        "Calvin Klein"
+      ],
+      [
+        "Carhartt"
+      ],
+      [
+        "Diesel"
+      ]
+    ]
+  },
+  "q29": {
+    "question": "How many customers have never placed a valid order?",
+    "columns": [
+      "f0_"
+    ],
+    "rows": [
+      [
+        27748
+      ]
+    ]
+  },
+  "q30": {
+    "question": "In the Women department, which category had the most items sold that were kept (not cancelled or returned)?",
+    "columns": [
+      "category"
+    ],
+    "rows": [
+      [
+        "Intimates"
+      ]
+    ]
+  }
+}

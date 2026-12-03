@@ -1,0 +1,6 @@
+table_name,row_count,min_date,max_date
+fct_orders,125626,2019-01-07,2026-12-02
+fct_order_items,181850,2019-01-07,2026-12-06
+fct_sessions,681850,2019-01-02,2026-12-02
+dim_customers,100000,2019-01-02,2026-12-01
+dim_products,29120,,

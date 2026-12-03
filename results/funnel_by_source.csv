@@ -1,0 +1,7 @@
+traffic_source,sessions,pct_product,pct_cart,pct_purchase,cart_to_purchase
+ALL,133635,1.0,0.7649,0.5297,0.6926
+email,59943,1.0,0.7654,0.5317,0.6946
+adwords,39993,1.0,0.7658,0.5291,0.6909
+youtube,13499,1.0,0.7614,0.5281,0.6936
+facebook,13410,1.0,0.7623,0.5275,0.692
+organic,6790,1.0,0.767,0.5243,0.6836

@@ -25,6 +25,7 @@ sql = (ROOT / "ml" / "sql" / "customer_features.sql").read_text()
 
 for split, cutoff in cutoffs.items():
     df = run_sql(sql, [bigquery.ScalarQueryParameter("cutoff", "DATE", cutoff)])
+    df["snapshot_date"] = df["snapshot_date"].astype(str)  # plain type: no BigQuery libs needed to read
     df.to_parquet(OUT / f"features_{split}.parquet", index=False)
     print(f"{split}: cutoff {cutoff}, {len(df):,} customers, "
           f"positive rate {df['bought_next_90d'].mean():.3%}")

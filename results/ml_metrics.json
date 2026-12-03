@@ -1,0 +1,25 @@
+{
+  "train_snapshot": "2026-06-04",
+  "test_snapshot": "2026-09-02",
+  "train_customers": 56702,
+  "test_customers": 62525,
+  "train_positive_rate": 0.062,
+  "test_positive_rate": 0.0708,
+  "models": {
+    "logistic_regression": {
+      "roc_auc": 0.7252,
+      "pr_auc": 0.1973,
+      "brier": 0.0623,
+      "top_decile_precision": 0.242,
+      "top_decile_lift": 3.42
+    },
+    "gradient_boosting": {
+      "roc_auc": 0.738,
+      "pr_auc": 0.2117,
+      "brier": 0.0613,
+      "top_decile_precision": 0.2503,
+      "top_decile_lift": 3.54
+    }
+  },
+  "chosen_model": "gradient_boosting"
+}

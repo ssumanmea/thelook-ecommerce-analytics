@@ -40,7 +40,8 @@ last = k.iloc[-1]
 a1.annotate(f"${last.net_revenue/1000:,.0f}k", (last.month, last.net_revenue / 1000),
             xytext=(6, 0), textcoords="offset points", va="center", fontsize=9)
 a2.plot(k["month"], k["gross_margin_pct"] * 100, color=BLUE, lw=2)
-a2.set_title("Gross margin %")
+a2.set_title("Gross margin %  (flat: product mix and prices barely change)")
+a2.set_ylim(45, 60)
 a2.yaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
 a2.grid(axis="y", color="#eeeeee")
 save(fig, "monthly_revenue_margin.png")

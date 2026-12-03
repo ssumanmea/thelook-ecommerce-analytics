@@ -58,7 +58,7 @@ with tab_dash:
                  alt.Tooltip("valid_orders:Q", format=","), alt.Tooltip("gross_margin_pct:Q", format=".1%")],
     ).add_params(hover)
     st.subheader("Monthly net revenue")
-    st.altair_chart(line + pts, use_container_width=True)
+    st.altair_chart(line + pts, width="stretch")
 
     left, right = st.columns(2)
     with left:
@@ -71,7 +71,7 @@ with tab_dash:
             x=alt.X("share:Q", axis=alt.Axis(format="%"), title="Share of sessions"),
             y=alt.Y("traffic_source:N", title=None), yOffset="step:N",
             color=alt.Color("step:N", scale=alt.Scale(range=["#9fc6f2", BLUE, ORANGE]), title="Step"),
-            tooltip=["traffic_source", "step", alt.Tooltip("share:Q", format=".1%")]), use_container_width=True)
+            tooltip=["traffic_source", "step", alt.Tooltip("share:Q", format=".1%")]), width="stretch")
     with right:
         st.subheader("Category revenue and margin (last 12 months)")
         cat = csv("category_performance")
@@ -80,7 +80,7 @@ with tab_dash:
             y=alt.Y("gross_margin_pct:Q", axis=alt.Axis(format="%"), title="Gross margin %", scale=alt.Scale(zero=False)),
             tooltip=["category", alt.Tooltip("net_revenue:Q", format="$,.0f"),
                      alt.Tooltip("gross_margin_pct:Q", format=".1%"), alt.Tooltip("return_rate:Q", format=".1%")]),
-            use_container_width=True)
+            width="stretch")
 
     st.subheader("Cohort retention (% ordering again N months after first order)")
     coh = csv("cohort_retention", parse_dates=["cohort_month"])
@@ -90,10 +90,10 @@ with tab_dash:
         y=alt.Y("yearmonth(cohort_month):O", title="First-order cohort"),
         color=alt.Color("retention_rate:Q", scale=alt.Scale(scheme="blues"), legend=alt.Legend(format="%")),
         tooltip=[alt.Tooltip("yearmonth(cohort_month):O", title="cohort"), "months_since_first",
-                 alt.Tooltip("retention_rate:Q", format=".2%"), "cohort_size"]), use_container_width=True)
+                 alt.Tooltip("retention_rate:Q", format=".2%"), "cohort_size"]), width="stretch")
     with st.expander("Data tables"):
-        st.dataframe(k, use_container_width=True)
-        st.dataframe(csv("channel_performance"), use_container_width=True)
+        st.dataframe(k, width="stretch")
+        st.dataframe(csv("channel_performance"), width="stretch")
 
 # ------------------------------------------------------------------ model
 with tab_model:
@@ -131,13 +131,13 @@ with tab_model:
     st.subheader("Highest-scoring customers (sample of 5,000 from the test snapshot)")
     st.dataframe(scored.sort_values("score", ascending=False)
                  [["user_id", "score", "frequency", "recency_days", "monetary", "sessions_last_30d", "acquisition_channel", "country"]]
-                 .head(50).style.format({"score": "{:.1%}", "monetary": "${:,.0f}"}), use_container_width=True)
+                 .head(50).style.format({"score": "{:.1%}", "monetary": "${:,.0f}"}), width="stretch")
     dec = csv("ml_deciles")
     st.altair_chart(alt.Chart(dec).mark_bar(color=BLUE, cornerRadiusEnd=4).encode(
         x=alt.X("decile:O", title="Score decile (1 = highest)"),
         y=alt.Y("buy_rate:Q", axis=alt.Axis(format="%"), title="Actual buy rate"),
         tooltip=["decile", alt.Tooltip("buy_rate:Q", format=".1%"), alt.Tooltip("cum_share_of_buyers:Q", format=".0%")]),
-        use_container_width=True)
+        width="stretch")
 
 # ------------------------------------------------------------------ A/B test
 with tab_ab:
@@ -158,6 +158,6 @@ with tab_ab:
             x="abs_lift:Q", y="arm:N", color=alt.Color("arm:N", scale=alt.Scale(range=[ORANGE, BLUE]), legend=None),
             tooltip=["arm", alt.Tooltip("abs_lift:Q", format=".3f"), alt.Tooltip("p_value:Q", format=".2g")])
         + alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#9c9c9c").encode(x="x:Q"),
-        use_container_width=True)
-    st.dataframe(eff.round(5), use_container_width=True)
+        width="stretch")
+    st.dataframe(eff.round(5), width="stretch")
     st.markdown("Full write-up: `experiments/README.md`.")

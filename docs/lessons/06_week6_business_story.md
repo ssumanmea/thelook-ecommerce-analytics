@@ -47,7 +47,7 @@ buy"); every number traceable to a file; say what the data can't tell you.
 
 - Built a BigQuery + dbt pipeline (12 models, 65 data tests incl. revenue reconciliation),
   scheduled nightly with GitHub Actions; defined e-commerce metrics in a single source of truth.
-- Modelled 90-day repeat purchase with out-of-time validation (AUC __, top-decile lift __x)
+- Modelled 90-day repeat purchase with out-of-time validation (AUC 0.738, top-decile lift 3.5x)
   and deployed a Streamlit app with dashboard, customer scoring and experiment views.
 - Analysed a 64,000-customer randomized email test (power analysis, SRM check, Bonferroni/Holm):
   men's email lifted conversion from 0.57% to 1.25%; recommended rollout with follow-up test.

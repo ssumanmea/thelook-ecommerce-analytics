@@ -1,0 +1,73 @@
+"""30 business questions with hand-written "gold" SQL over the dbt marts.
+
+The gold SQL is the answer key. The text-to-SQL step never sees it; it only sees
+the question and the schema description in genai/schema.md.
+"""
+
+QUESTIONS = [
+    # --- simple counts and sums ---
+    ("q01", "How many customers are there in total?",
+     "select count(*) from `{marts}.dim_customers`"),
+    ("q02", "How many products are in the catalogue?",
+     "select count(*) from `{marts}.dim_products`"),
+    ("q03", "What is total net revenue across all orders?",
+     "select round(sum(net_revenue), 2) from `{marts}.fct_orders`"),
+    ("q04", "How many orders were cancelled?",
+     "select count(*) from `{marts}.fct_orders` where order_status = 'cancelled'"),
+    ("q05", "How many distinct product categories are there?",
+     "select count(distinct category) from `{marts}.dim_products`"),
+    # --- filters and group-bys ---
+    ("q06", "What was net revenue in calendar year 2024?",
+     "select round(sum(net_revenue), 2) from `{marts}.fct_orders` where extract(year from order_date) = 2024"),
+    ("q07", "Which product category had the highest net revenue overall?",
+     "select category from `{marts}.fct_order_items` group by category order by sum(net_revenue) desc limit 1"),
+    ("q08", "How many customers came from each acquisition channel? Return channel and count.",
+     "select acquisition_channel, count(*) from `{marts}.dim_customers` group by 1"),
+    ("q09", "Which country has the most customers?",
+     "select country from `{marts}.dim_customers` group by country order by count(*) desc limit 1"),
+    ("q10", "What is the average age of customers?",
+     "select round(avg(age), 2) from `{marts}.dim_customers`"),
+    ("q11", "How many orders are there in each order status? Return status and count.",
+     "select order_status, count(*) from `{marts}.fct_orders` group by 1"),
+    ("q12", "Which brand has the most products in the catalogue?",
+     "select brand from `{marts}.dim_products` group by brand order by count(*) desc, brand limit 1"),
+    ("q13", "How many products are in each price band? Return price band and count.",
+     "select price_band, count(*) from `{marts}.dim_products` group by 1"),
+    # --- ratios and definitions ---
+    ("q14", "What is the overall gross margin percentage (gross margin divided by net revenue), as a fraction rounded to 4 decimals?",
+     "select round(sum(gross_margin) / sum(net_revenue), 4) from `{marts}.fct_orders`"),
+    ("q15", "What share of customers who placed at least one order are repeat customers? Round to 4 decimals.",
+     "select round(countif(is_repeat_customer) / countif(lifetime_orders >= 1), 4) from `{marts}.dim_customers`"),
+    ("q16", "What fraction of non-cancelled order items were returned? Round to 4 decimals.",
+     "select round(countif(item_status = 'returned') / countif(item_status != 'cancelled'), 4) from `{marts}.fct_order_items`"),
+    ("q17", "What share of all website sessions reached the purchase step? Round to 4 decimals.",
+     "select round(countif(reached_purchase) / count(*), 4) from `{marts}.fct_sessions`"),
+    ("q18", "What is the average net revenue per valid order? Round to 2 decimals.",
+     "select round(sum(net_revenue) / countif(is_valid_order), 2) from `{marts}.fct_orders`"),
+    ("q19", "Which product category has the highest return rate (returned items divided by non-cancelled items)?",
+     "select category from `{marts}.fct_order_items` group by category order by countif(item_status = 'returned') / countif(item_status != 'cancelled') desc limit 1"),
+    ("q20", "Which traffic source has the highest session-to-purchase conversion rate?",
+     "select traffic_source from `{marts}.fct_sessions` group by traffic_source order by countif(reached_purchase) / count(*) desc limit 1"),
+    # --- time ---
+    ("q21", "Which month (first day of month) had the highest net revenue?",
+     "select date_trunc(order_date, month) from `{marts}.fct_orders` group by 1 order by sum(net_revenue) desc limit 1"),
+    ("q22", "How many new customers signed up in 2023?",
+     "select count(*) from `{marts}.dim_customers` where extract(year from signup_date) = 2023"),
+    ("q23", "How many first orders (a customer's first-ever order) were placed in 2024?",
+     "select count(*) from `{marts}.fct_orders` where is_first_order and extract(year from order_date) = 2024"),
+    ("q24", "What is the median number of days between a customer's consecutive orders, using the days_since_previous_order column?",
+     "select approx_quantiles(days_since_previous_order, 2)[offset(1)] from `{marts}.fct_orders` where days_since_previous_order is not null"),
+    ("q25", "What is the average number of days from order to delivery, for delivered orders? Round to 2 decimals.",
+     "select round(avg(days_to_deliver), 2) from `{marts}.fct_orders` where delivered_at is not null"),
+    # --- joins and multi-step ---
+    ("q26", "What is the total net revenue from customers aged under 25 (age band '1. under 25')?",
+     "select round(sum(o.net_revenue), 2) from `{marts}.fct_orders` o join `{marts}.dim_customers` c using (user_id) where c.age_band = '1. under 25'"),
+    ("q27", "Which acquisition channel has the highest average lifetime net revenue per customer who ordered?",
+     "select acquisition_channel from `{marts}.dim_customers` where lifetime_orders >= 1 group by 1 order by avg(lifetime_net_revenue) desc limit 1"),
+    ("q28", "List the top 3 brands by gross margin, highest first.",
+     "select brand from `{marts}.fct_order_items` group by brand order by sum(gross_margin) desc limit 3"),
+    ("q29", "How many customers have never placed a valid order?",
+     "select count(*) from `{marts}.dim_customers` where lifetime_orders = 0"),
+    ("q30", "In the Women department, which category had the most items sold that were kept (not cancelled or returned)?",
+     "select category from `{marts}.fct_order_items` where department = 'Women' and is_revenue_item group by category order by count(*) desc limit 1"),
+]

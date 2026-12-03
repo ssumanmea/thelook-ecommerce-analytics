@@ -9,7 +9,7 @@ to an executive recommendation:
 process maps and a one-page VP memo**.
 
 **Tools:** SQL (BigQuery) · dbt · Python (pandas, scikit-learn, SciPy, statsmodels, matplotlib) ·
-Streamlit · Altair · GitHub Actions · Git
+Streamlit · Altair · GitHub Actions · Git · LLM evaluation
 
 > **Data.** Google's [theLook eCommerce](https://console.cloud.google.com/marketplace/product/bigquery-public-data/thelook-ecommerce)
 > public BigQuery dataset: 100,000 customers, 125,626 orders, 681,850 web sessions (2019–2026).
@@ -29,6 +29,7 @@ Streamlit · Altair · GitHub Actions · Git
 | **Revenue leakage** | **25%** of gross sales never becomes revenue: ~15% of orders cancelled, ~12% of the rest returned. |
 | **Predictive model** | 90-day repeat purchase, validated on a later time period: **AUC 0.738**. Top 10% of scores buy at **3.5x** the average rate; the top 20% contains **51%** of next-quarter buyers. |
 | **Experiment** | Men's-merchandise email lifted conversion **0.57% → 1.25%** (p < 0.0001) and spend by **$0.77 per customer**; recommended rollout with a follow-up test. |
+| **AI evaluation** | Text-to-SQL benchmark: **30 hand-checked business questions** with an execution-accuracy grader, itself verified by **93/93** self-checks. |
 
 📄 **[Findings report](reports/analysis.md)** · 📝 **[VP memo](docs/ba/vp_memo.md)** ·
 🧪 **[A/B test write-up](experiments/README.md)** · 📋 **[Requirements](docs/ba/requirements.md)**
@@ -50,6 +51,7 @@ flowchart LR
     E --> H[Streamlit app]
     G --> H
     J[(Hillstrom email<br/>experiment)] --> K[A/B test analysis] --> H
+    D --> M[Text-to-SQL<br/>evaluation harness]
     L[GitHub Actions<br/>nightly] -. dbt build + tests .-> B
 ```
 
@@ -74,6 +76,7 @@ flowchart LR
 | [`ml/`](ml/) | Feature SQL, snapshot builder, training script, saved model | Feature engineering, leakage prevention, out-of-time validation, model evaluation |
 | [`experiments/`](experiments/) | A/B test analysis and write-up | Power analysis, SRM checks, hypothesis testing, bootstrap, multiple-testing correction |
 | [`app/`](app/) | Streamlit app: dashboard, customer scoring, experiment view | Dashboarding, interactive data apps |
+| [`genai/`](genai/) | Text-to-SQL evaluation harness: 30 questions, answer key, tested grader | LLM evaluation, prompt context design |
 | [`docs/ba/`](docs/ba/) | Requirements, process maps, executive memo | Business analysis, stakeholder communication |
 | [`docs/`](docs/) | Metric definitions, setup guide | Metric governance, documentation |
 | [`results/`](results/) | Every CSV/JSON number the reports quote | Reproducibility |
@@ -90,6 +93,8 @@ flowchart LR
   trained on an earlier snapshot and tested on a later one, against a logistic regression baseline.
 - **Disciplined experimentation.** Plan written before results; sample-ratio and balance checks;
   minimum detectable effect; Bonferroni for the primary comparisons and Holm for 30 segment cuts.
+- **AI measured before it's trusted.** A 30-question answer key and a tested grader score any
+  text-to-SQL model on whether its query returns the right result.
 - **Data quality findings reported, not hidden:** future-dated records, a zero-discount price field,
   and a 4-order cap per customer in the generator.
 

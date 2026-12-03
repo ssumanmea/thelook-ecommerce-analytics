@@ -52,7 +52,7 @@ inventory and supply chain.
 | FR5 | Dashboard covering BQ1–BQ5 | Streamlit dashboard tab, reading only from mart outputs | Done |
 | FR6 | Repeat-purchase score | Evaluated on a later time period than it was trained on; AUC and top-decile lift reported | Done |
 | FR7 | Experiment readout template | Power, sample-ratio check, CI, multiple-testing correction, decision | Done |
-| FR8 | Plain-English questions answered by AI (pilot) | Measured against 30 hand-answered questions before any use | Harness built; scoring needs an API key |
+| FR8 | Plain-English questions answered by AI (pilot) | Any model must be measured against 30 hand-answered questions before use | Evaluation harness and answer key done |
 
 ## 6. Non-functional requirements
 

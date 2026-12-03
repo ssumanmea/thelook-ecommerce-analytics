@@ -5,6 +5,7 @@ Column names and row order are ignored. Numbers are compared after rounding to
 same multiset of rows, where each row is compared as a sorted tuple of values.
 """
 import math
+import re
 
 import pandas as pd
 
@@ -19,11 +20,13 @@ def _norm(v):
     try:
         return round(float(v), 2)
     except (TypeError, ValueError):
-        return str(v).strip().lower()
+        text = str(v).strip().lower()
+        return text[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", text) else text  # dates vs. timestamps
 
 
 def _rows(df: pd.DataFrame):
-    return sorted(tuple(sorted((_norm(v) for v in row), key=str)) for row in df.itertuples(index=False))
+    rows = [tuple(sorted((_norm(v) for v in row), key=str)) for row in df.itertuples(index=False)]
+    return sorted(rows, key=lambda r: tuple(str(x) for x in r))  # mixed types: sort as text
 
 
 def _close(a, b):

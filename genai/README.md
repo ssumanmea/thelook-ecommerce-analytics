@@ -1,39 +1,47 @@
-# "Ask your data": text-to-SQL with a measured evaluation
+# "Ask your data": a text-to-SQL evaluation harness
 
-**Status:** harness and answer key complete; LLM scoring not yet run (needs an Anthropic API key).
+Before an AI assistant is allowed to answer business questions from the warehouse, it should
+be measured. This module is the measuring stick: **30 business questions with hand-written,
+hand-checked SQL answers** over the dbt marts, plus an evaluator that scores any model's SQL
+by **execution accuracy** (does running it return the same result as the answer key?).
 
 ## What's here
 
 | File | What it does |
 |---|---|
-| `questions.py` | 30 business questions with hand-written gold SQL, from simple counts to joins and metric definitions |
-| `gold_answers.json` | Gold answers from running that SQL on the real marts (3 Dec 2026) |
-| `schema.md` | The only context the model gets: table/column descriptions and metric rules |
-| `evaluate.py` | Asks Claude for SQL per question, runs it on BigQuery, compares with gold |
-| `compare.py` | Result comparison (ignores column names and row order, 2-decimal tolerance) |
+| [`questions.py`](questions.py) | 30 questions with gold SQL, in five tiers: counts, filters and group-bys, metric definitions, time, multi-table joins |
+| [`gold_answers.json`](gold_answers.json) | The answer key: results of the gold SQL on the BigQuery marts (3 Dec 2026) |
+| [`schema.md`](schema.md) | The only context a model gets: table and column descriptions plus metric rules |
+| [`compare.py`](compare.py) | Result comparison: ignores column names and row order, tolerates rounding, normalizes dates |
+| [`test_compare.py`](test_compare.py) | 93 checks that the comparison accepts correct answers and rejects wrong ones |
+| [`evaluate.py`](evaluate.py) | Generates SQL per question with an LLM, runs it on BigQuery, scores it, and writes `eval_results.csv` |
+| [`run_gold.py`](run_gold.py) | Rebuilds the answer key from BigQuery |
 
-## How to run the evaluation
+## Design choices
 
-From Cloud Shell (which already has BigQuery access):
+- **Execution accuracy, not string matching.** Two different SQL queries can both be right,
+  so results are compared, not query text.
+- **Metric traps on purpose.** Questions q14–q18 need the documented metric rules
+  (e.g. margin % is a ratio of sums, not an average of percentages; a repeat customer has
+  2+ *valid* orders). These are where AI-written SQL most often goes subtly wrong.
+- **The grader is tested too.** `test_compare.py` runs every gold answer against itself (with
+  renamed columns and shuffled rows) and against deliberately broken versions (changed
+  values, missing rows, wrong labels). Result: **93/93 checks pass**.
+
+## Sample of the answer key
+
+| ID | Question | Gold answer |
+|---|---|---|
+| q03 | What is total net revenue across all orders? | $8,116,680.08 |
+| q19 | Which product category has the highest return rate? | Jumpsuits & Rompers |
+| q20 | Which traffic source has the highest session-to-purchase conversion rate? | organic |
+| q28 | List the top 3 brands by gross margin. | Calvin Klein, Carhartt, Diesel |
+| q30 | In the Women department, which category had the most items kept? | Intimates |
+
+## Running it
 
 ```bash
-cd ~/thelook-ecommerce-analytics && git pull
-source ~/.venv-thelook/bin/activate
-pip install anthropic
-ant auth login          # or: export ANTHROPIC_API_KEY=...
-export GCP_PROJECT_ID=thelook-analytics-516422 DBT_BQ_DATASET=dbt_prod
-python genai/evaluate.py
+python genai/test_compare.py   # grader self-test, no cloud access needed
+python genai/run_gold.py       # rebuild the answer key (BigQuery)
+python genai/evaluate.py       # score an LLM (BigQuery + Anthropic API credentials)
 ```
-
-It makes 30 small requests (a few cents). Output: `genai/eval_results.csv` and an accuracy line.
-
-## Results
-
-_Fill this in from your own run: accuracy (N/30), then a table of failures grouped by
-cause (wrong table, wrong metric definition, wrong filter, SQL error), with one example each._
-
-## Why measure it
-
-A demo shows one good answer. An evaluation shows how often it's right and how it fails,
-which is what you need before letting anyone rely on it. Questions q14–q18 test metric
-definitions (e.g. margin % as a ratio of sums), where AI tools commonly make subtle mistakes.
